@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Panel de Control</title>
+  <link rel="stylesheet" href="styless.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-izquierda">
+      <img src="mi.png" alt="Logo" class="logo">
+      <h1>Panel de Control</h1>
+    </div>
+    <div>
+      <span id="user-info"></span>
+      <button onclick="cerrarSesion()" style="margin-left: 1rem;">Cerrar Sesión</button>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <section class="panel-tabla">
+      <h2>Opciones Disponibles</h2>
+      
+      <div class="acciones-panel">
+        <button data-rol="admin,maestro" onclick="probarRuta('/api/calificaciones', 'GET')">
+          Ver Calificaciones
+        </button>
+        
+        <button data-rol="admin" onclick="probarRuta('/api/eliminarUsuario', 'DELETE')">
+          Eliminar Usuario (Solo Admin)
+        </button>
+
+        <button data-rol="admin,maestro,alumno" onclick="probarRuta('/api/perfil', 'GET')">
+          Ver Mi Perfil
+        </button>
+      </div>
+
+      <p id="resultado" class="api-resultado"></p>
+    </section>
+  </main>
+
+  <script>
+    async function cargarPerfil() {
+      const res = await fetch('/api/perfil');
+      if (res.status === 401) {
+        window.location.href = '/index.html';
+      } else if (res.ok) {
+        const data = await res.json();
+        document.getElementById('user-info').textContent = `Usuario: ${data.usuario} (${data.rol})`;
+        
+        document.querySelectorAll('[data-rol]').forEach(el => {
+          const permitidos = el.dataset.rol.split(',');
+          if (!permitidos.includes(data.rol)) {
+            el.style.display = 'none';
+          }
+        });
+      }
+    }
+
+    async function probarRuta(ruta, metodo) {
+      try {
+        const res = await fetch(ruta, { method: metodo });
+        const txt = await res.text();
+        document.getElementById('resultado').textContent = `[${res.status}] ${txt}`;
+        document.getElementById('resultado').className = res.ok ? 'api-resultado' : 'api-resultado error';
+      } catch (err) {
+        document.getElementById('resultado').textContent = 'Error de red';
+      }
+    }
+
+    async function cerrarSesion() {
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.href = '/index.html';
+    }
+
+    cargarPerfil();
+  </script>
+</body>
+</html>

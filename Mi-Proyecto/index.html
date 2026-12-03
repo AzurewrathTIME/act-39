@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - Sistema Escolar</title>
+  <link rel="stylesheet" href="styless.css">
+</head>
+<body>
+  <div class="login-container">
+    <h2>Iniciar Sesión</h2>
+    <form id="login-form">
+      <div class="campo">
+        <label>Usuario</label>
+        <input type="text" id="usuario" required>
+      </div>
+      <div class="campo">
+        <label>Contraseña</label>
+        <input type="password" id="contrasena" required>
+      </div>
+      <button type="submit">Entrar</button>
+    </form>
+    <p id="mensaje-error" class="error"></p>
+  </div>
+  <script>
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const u = document.getElementById('usuario').value;
+      const p = document.getElementById('contrasena').value;
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ usuario: u, contrasena: p })
+        });
+        if (res.ok) {
+          window.location.href = '/panel.html';
+        } else {
+          document.getElementById('mensaje-error').textContent = 'Credenciales incorrectas';
+        }
+      } catch (err) {
+        document.getElementById('mensaje-error').textContent = 'Error de conexión';
+      }
+    });
+  </script>
+</body>
+</html>
